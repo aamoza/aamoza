@@ -1,0 +1,124 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Vazirmatn", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Vazirmatn", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" off;
+}
+
+html.dark body {
+  background-color: #070b14;
+  background-image: radial-gradient(ellipse 65% 45% at 50% -8%, rgba(56, 189, 248, 0.08), transparent 70%);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+pre,
+code,
+.font-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Animated active VPN route pulse on world map */
+@keyframes dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+/* Advanced UI customization attributes controlled from Settings */
+html[data-neon="on"].dark body {
+  background-image:
+    radial-gradient(ellipse 65% 45% at 50% -8%, rgba(56, 189, 248, 0.16), transparent 70%),
+    radial-gradient(ellipse 40% 35% at 85% 90%, rgba(16, 185, 129, 0.08), transparent 70%);
+}
+
+html[data-neon="on"] button[data-testid="power-button"] {
+  box-shadow: 0 0 42px -12px rgba(14, 165, 233, 0.45);
+}
+
+html[data-neon="off"] button[data-testid="power-button"] {
+  box-shadow: none !important;
+}
+
+html[data-neon="on"] .aamoza-card {
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.1), 0 10px 30px -18px rgba(14, 165, 233, 0.35);
+}
+
+html[data-glass="on"] .aamoza-card {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+html[data-glass="on"].dark .aamoza-card {
+  background-color: rgba(12, 19, 34, 0.68);
+  border-color: rgba(148, 163, 184, 0.16);
+}
+
+html[data-glass="on"]:not(.dark) .aamoza-card {
+  background-color: rgba(255, 255, 255, 0.84);
+}
+
+html[data-glass="off"] .aamoza-card {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-density="compact"] main .rounded-2xl {
+  padding: 0.75rem !important;
+}
+
+html[data-density="compact"] main .space-y-6 {
+  row-gap: 1rem;
+}
+
+html[data-density="compact"] main .gap-7 {
+  gap: 1.15rem;
+}
+
+/* Smooth reduced-motion respect */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Clean scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
+}
