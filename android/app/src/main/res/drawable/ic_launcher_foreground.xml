@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Glow ring -->
+    <path
+        android:pathData="M54,23 A31,31 0 1,1 53.99,23 Z"
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="2.5"
+        android:fillColor="#00000000" />
+    <!-- Shield -->
+    <path
+        android:pathData="M54,33 L71,40 L71,57 C71,68 64,75 54,80 C44,75 37,68 37,57 L37,40 Z"
+        android:fillColor="#0EA5E9"
+        android:fillAlpha="0.18"
+        android:strokeColor="#7DD3FC"
+        android:strokeWidth="3" />
+    <!-- Letter A -->
+    <path
+        android:pathData="M45.5,66 L53,44 L55,44 L62.5,66 L59.2,66 L57.3,60.4 L50.7,60.4 L48.8,66 Z M51.6,57.6 L56.4,57.6 L54,50.6 Z"
+        android:fillColor="#FFFFFF" />
+    <!-- Spark -->
+    <path
+        android:pathData="M54,38.5 m-2.4,0 a2.4,2.4 0 1,1 4.8,0 a2.4,2.4 0 1,1 -4.8,0"
+        android:fillColor="#FDE047" />
+</vector>
