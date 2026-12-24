@@ -91,6 +91,8 @@ export const STORAGE_KEYS = {
   connectionErrors: 'aamoza_v3_conn_errors',
   uiPrefs: 'aamoza_v3_ui_prefs',
   keepAlive: 'aamoza_v3_keep_alive',
+  profiles: 'aamoza_v4_profiles',
+  selectedProfileId: 'aamoza_v4_profile_id',
 };
 
 export const DEFAULT_UI_PREFS: UiPreferences = {

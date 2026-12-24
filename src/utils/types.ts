@@ -221,4 +221,55 @@ export interface KeepAliveConfig {
   baseDelaySec: number;
 }
 
+/* ------------------------------------------------------------------ */
+/* Real server profiles (drive the native Xray engine)                 */
+/* ------------------------------------------------------------------ */
 
+export type ProfileProtocol = 'vless' | 'vmess' | 'trojan' | 'shadowsocks';
+export type ProfileSecurity = 'none' | 'tls' | 'reality';
+export type ProfileTransport = 'tcp' | 'ws' | 'grpc' | 'http' | 'h2';
+export type ProfileFingerprint = 'chrome' | 'firefox' | 'safari' | 'random';
+
+export interface ServerProfile {
+  id: string;
+  name: string;
+  protocol: ProfileProtocol;
+  address: string;
+  port: number;
+  uuid?: string;
+  password?: string;
+  method?: string;
+  alterId?: number;
+  flow?: string;
+  security: ProfileSecurity;
+  sni: string;
+  transport: ProfileTransport;
+  path?: string;
+  wsHost?: string;
+  serviceName?: string;
+  alpn?: string;
+  fingerprint?: ProfileFingerprint;
+  publicKey?: string;
+  shortId?: string;
+  spiderX?: string;
+  allowInsecure?: boolean;
+  createdAt: string;
+  lastRttMs?: number | null;
+}
+
+export interface VpnEngineStatus {
+  state: 'idle' | 'connecting' | 'connected' | 'stopping' | 'error';
+  connectedSinceMs: number | null;
+  lastError: string | null;
+  engineAlive: boolean;
+  txBytes: number;
+  rxBytes: number;
+  profileLabel: string;
+}
+
+export interface NativeSpeedTestResult {
+  downloadMbps: number | null;
+  uploadMbps: number | null;
+  bytesDownloaded: number;
+  bytesUploaded: number;
+}
