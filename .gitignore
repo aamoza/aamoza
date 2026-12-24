@@ -1,15 +1,22 @@
-node_modules/
-build/
-dist/
-coverage/
+node_modules
+dist
+server.js
 .DS_Store
-*.log
-.env*
-!.env.example
-*.jks
-*.keystore
-*.p12
-key.properties
-android/
-.playwright-cli/
 
+# Android build outputs
+android/.gradle
+android/app/build
+android/build
+android/capacitor-cordova-android-plugins
+android/local.properties
+
+# Native engine binaries — fetched/built at build time by scripts/fetch-cores.sh
+android/app/src/main/jniLibs/
+
+# Generated binary assets — decoded from scripts/decode-assets.mjs
+android/app/src/main/res/mipmap-*/ic_launcher.png
+android/app/src/main/res/mipmap-*/ic_launcher_round.png
+android/app/src/main/res/mipmap-*/ic_launcher_foreground.png
+android/app/src/main/res/drawable/splash.png
+android/app/src/main/res/drawable-*/splash.png
+android/gradle/wrapper/gradle-wrapper.jar
