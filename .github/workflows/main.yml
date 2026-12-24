@@ -1,0 +1,124 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Type-check web app
+        run: npm run lint --if-present
+
+      - name: Run unit tests
+        run: npm test --if-present
+
+      - name: Build production web bundle
+        run: npm run build
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Check signing secrets availability
+        id: signing
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Prepare Capacitor 6 Android project
+        run: |
+          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          if [ ! -f "capacitor.config.json" ]; then
+            node -e 'require("fs").writeFileSync("capacitor.config.json", JSON.stringify({appId:"com.aamoza.vpn",appName:"Aamoza VPN",webDir:"dist",bundledWebRuntime:false,backgroundColor:"#070b14",android:{backgroundColor:"#070b14",allowMixedContent:false,captureInput:true},server:{androidScheme:"https"}},null,2))'
+          fi
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Configure release signing (optional)
+        if: steps.signing.outputs.signed == 'true'
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          printf '%s' "$KS_B64" | tr -d '\r\n' | base64 -d > android/app/aamoza-release.jks
+          if [ -f "scripts/configure-android-signing.mjs" ]; then
+            node scripts/configure-android-signing.mjs
+          else
+            node -e 'const fs=require("fs"),p="android/app/build.gradle",s=fs.readFileSync(p,"utf8");if(!s.includes("signingConfigs")){fs.writeFileSync(p,s.replace(/buildTypes\s*\{\s*release\s*\{/,"signingConfigs {\n  release {\n    storeFile file(\"aamoza-release.jks\")\n    storePassword System.getenv(\"ANDROID_KEYSTORE_PASSWORD\")\n    keyAlias System.getenv(\"ANDROID_KEY_ALIAS\")\n    keyPassword System.getenv(\"ANDROID_KEY_PASSWORD\")\n  }\n}\nbuildTypes {\n  release {\n    signingConfig signingConfigs.release"))}'
+          fi
+
+      - name: Build Signed Release APK
+        if: steps.signing.outputs.signed == 'true'
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Build Debug APK
+        if: steps.signing.outputs.signed == 'false'
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Prepare APK artifact path
+        id: apk
+        run: |
+          if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
+            echo "path=android/app/build/outputs/apk/release/app-release.apk" >> "$GITHUB_OUTPUT"
+            echo "name=aamoza-vpn-release-apk" >> "$GITHUB_OUTPUT"
+          else
+            echo "path=android/app/build/outputs/apk/debug/app-debug.apk" >> "$GITHUB_OUTPUT"
+            echo "name=aamoza-vpn-debug-apk" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.apk.outputs.name }}
+          path: ${{ steps.apk.outputs.path }}
+          retention-days: 30
+
+      - name: Publish GitHub Release (on version tags)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.apk.outputs.path }}
+          generate_release_notes: true
+
+      - name: Clean up temporary keystore file
+        if: always()
+        run: rm -f android/app/aamoza-release.jks
