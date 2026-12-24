@@ -1,3 +1,5 @@
+[![Build Android APK](https://github.com/aamoza/aamoza/actions/workflows/build-android-apk.yml/badge.svg)](https://github.com/aamoza/aamoza/actions/workflows/build-android-apk.yml)
+
 <div align="center">
 
 # Aamoza VPN
