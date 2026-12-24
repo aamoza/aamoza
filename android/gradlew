@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Aamoza Gradle bootstrap.
+#
+# The CI workflow calls `./gradlew assembleDebug|assembleRelease` inside
+# android/. This bootstrap makes that single command self-sufficient:
+#   1. fetches the pinned gradle wrapper jar (gradle v8.9 tag) when missing,
+#   2. builds the real VPN engine AAR (libbox - sing-box 1.14 via gomobile)
+#      when it is not present yet,
+#   3. hands over to the standard Gradle wrapper.
+set -euo pipefail
+cd "$(dirname "$0")"
+
+WRAPPER_JAR_URL="https://raw.githubusercontent.com/gradle/gradle/v8.9.0/gradle/wrapper/gradle-wrapper.jar"
+
+if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+  echo "==> fetching gradle wrapper jar"
+  mkdir -p gradle/wrapper
+  curl -fsSL -o gradle/wrapper/gradle-wrapper.jar "$WRAPPER_JAR_URL"
+fi
+
+if [ ! -f app/libs/libbox.aar ]; then
+  echo "==> libbox.aar missing - building the sing-box engine (first run takes a while)"
+  bash ../scripts/build-libbox.sh
+fi
+
+if ! command -v java >/dev/null 2>&1; then
+  echo "!! java not found on PATH" >&2
+  exit 1
+fi
+
+exec java -cp gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain "$@"
