@@ -81,7 +81,7 @@ public class BoxVpnService extends VpnService implements PlatformInterface, Comm
         File configFile = new File(getFilesDir(), "engine-config.json");
         try {
             configContent = readFile(configFile);
-            profileLabel = new org.json.JSONObject(configContent).optString("_aamoza_profile", "");
+            profileLabel = readFile(new File(getFilesDir(), "engine-profile.txt")).trim();
         } catch (Exception e) {
             EngineState.markError("bad engine config: " + e.getMessage());
             stopForeground(true);
